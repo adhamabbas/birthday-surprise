@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday, My Love</title>
+  <!-- Hosting note (AR/EN): Place him.png and her.png next to index.html when uploading to Netlify/GitHub Pages/Vercel. -->
+
+  <!-- Google Fonts: Playfair Display, Dancing Script, Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       COLOR PALETTE & CSS VARIABLES
+       ===================================================================== */
+    :root {
+      --burgundy-dark: #4A101E;
+      --burgundy: #6B1D2F;
+      --burgundy-light: #8C2B42;
+      --pink-soft: #F4C2C2;
+      --pink-rose: #E899A8;
+      --cream: #FDF6F0;
+      --cream-dark: #F5E6D8;
+      --gold: #E6C27A;
+      --gold-light: #FFF3C4;
+      --text-dark: #3A151E;
+      --text-muted: #7B4B56;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top center, #7D2338 0%, var(--burgundy) 45%, var(--burgundy-dark) 100%);
+      color: var(--cream);
+      position: relative;
+    }
+
+    /* Subtle romantic background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(244, 194, 194, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(232, 153, 168, 0.12), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =====================================================================
+       FULL-SCREEN AMBIENT HEARTS & CONFETTI CANVAS
+       ===================================================================== */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* =====================================================================
+       LOCK SCREEN OVERLAY
+       ===================================================================== */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at center, rgba(107, 29, 47, 0.85) 0%, rgba(74, 16, 30, 0.94) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
+    }
+
+    #lockScreen.hidden {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--cream);
+      color: var(--text-dark);
+      border-radius: 26px;
+      padding: 2.2rem 1.6rem 2rem;
+      text-align: center;
+      box-shadow:
+        0 24px 60px rgba(20, 4, 9, 0.45),
+        0 0 0 1px rgba(244, 194, 194, 0.6),
+        inset 0 0 0 5px var(--cream),
+        inset 0 0 0 6px rgba(107, 29, 47, 0.14);
+      position: relative;
+      animation: floatCard 4s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .lock-card.shake {
+      animation: shakeCard 0.48s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeCard {
+      10%, 90% { transform: translateX(-4px); }
+      20%, 80% { transform: translateX(6px); }
+      30%, 50%, 70% { transform: translateX(-8px); }
+      40%, 60% { transform: translateX(8px); }
+    }
+
+    .lock-heart-badge {
+      width: 68px;
+      height: 68px;
+      margin: -3.6rem auto 1rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(74, 16, 30, 0.35), 0 0 0 4px var(--cream);
+      color: var(--pink-soft);
+      font-size: 1.9rem;
+    }
+
+    .lock-subtitle {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.45rem;
+      color: var(--burgundy-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .lock-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--burgundy-dark);
+      margin-bottom: 0.55rem;
+      line-height: 1.25;
+    }
+
+    .lock-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 0.75rem;
+    }
+
+    .date-input {
+      width: 100%;
+      padding: 0.95rem 1.1rem;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-align: center;
+      color: var(--burgundy-dark);
+      background: #FFF9F5;
+      border: 2px solid var(--pink-soft);
+      border-radius: 16px;
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .date-input::placeholder {
+      color: #C7A4AD;
+      letter-spacing: 0.08em;
+      font-weight: 400;
+    }
+
+    .date-input:focus {
+      border-color: var(--burgundy);
+      box-shadow: 0 0 0 4px rgba(232, 153, 168, 0.35);
+    }
+
+    .hint-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1.15rem;
+      opacity: 0.85;
+    }
+
+    .unlock-btn {
+      width: 100%;
+      padding: 0.95rem 1.25rem;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--burgundy-light), var(--burgundy), var(--burgundy-dark));
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(74, 16, 30, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .unlock-btn:active {
+      transform: scale(0.97);
+    }
+
+    .unlock-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 12px 26px rgba(74, 16, 30, 0.42);
+    }
+
+    .error-msg {
+      min-height: 1.35rem;
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--burgundy);
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .error-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       MAIN CELEBRATION CONTENT
+       ===================================================================== */
+    #mainContent {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 2rem 1rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 1s ease 0.2s, transform 1s ease 0.2s;
+    }
+
+    #mainContent.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Celebration Heading */
+    .celebration-header {
+      text-align: center;
+      margin-bottom: 1.25rem;
+      padding: 0 0.5rem;
+    }
+
+    .celebration-kicker {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.5rem;
+      color: var(--pink-soft);
+      margin-bottom: 0.2rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .celebration-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 7.5vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--cream);
+      text-shadow:
+        0 0 18px rgba(244, 194, 194, 0.65),
+        0 4px 16px rgba(30, 5, 12, 0.45);
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .celebration-header.active .celebration-kicker,
+    .celebration-header.active .celebration-title {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .celebration-header.active .celebration-title {
+      animation: softGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes softGlow {
+      from {
+        text-shadow:
+          0 0 14px rgba(244, 194, 194, 0.55),
+          0 4px 14px rgba(30, 5, 12, 0.45);
+      }
+      to {
+        text-shadow:
+          0 0 28px rgba(255, 224, 224, 0.9),
+          0 0 42px rgba(232, 153, 168, 0.55),
+          0 4px 16px rgba(30, 5, 12, 0.45);
+      }
+    }
+
+    /* =====================================================================
+       CHARACTER MEET-UP STAGE & 3D GIFT BOX
+       ===================================================================== */
+    .stage-wrapper {
+      width: 100%;
+      position: relative;
+      height: 295px;
+      margin: 0.5rem 0 1.4rem;
+      border-radius: 26px;
+      background:
+        radial-gradient(ellipse at bottom center, rgba(244, 194, 194, 0.24) 0%, rgba(107, 29, 47, 0.12) 60%, transparent 100%),
+        linear-gradient(180deg, rgba(253, 246, 240, 0.06) 0%, rgba(74, 16, 30, 0.35) 100%);
+      border: 1px solid rgba(244, 194, 194, 0.22);
+      box-shadow: 0 18px 40px rgba(20, 4, 9, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    /* Ground floor line with soft pink spotlight */
+    .stage-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 46px;
+      background: linear-gradient(180deg, rgba(244, 194, 194, 0.08) 0%, rgba(74, 16, 30, 0.55) 100%);
+      border-top: 1px solid rgba(244, 194, 194, 0.18);
+    }
+
+    .stage-spotlight {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72%;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 228, 228, 0.38) 0%, transparent 72%);
+      pointer-events: none;
+    }
+
+    /* Character Containers */
+    .character-slot {
+      position: absolute;
+      bottom: 18px;
+      width: 38%;
+      max-width: 165px;
+      height: 225px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 2.8s cubic-bezier(0.37, 0, 0.28, 1), opacity 0.6s ease;
+      z-index: 4;
+    }
+
+    #slotHim {
+      left: 2%;
+      transform: translateX(-115%);
+    }
+
+    #slotHer {
+      right: 2%;
+      transform: translateX(115%);
+    }
+
+    /* Meet-up position */
+    .stage-wrapper.walking #slotHim {
+      transform: translateX(14%);
+    }
+
+    .stage-wrapper.walking #slotHer {
+      transform: translateX(-14%);
+    }
+
+    .character-slot img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      mix-blend-mode: normal;
+      filter: drop-shadow(0 14px 18px rgba(25, 4, 10, 0.48)) contrast(1.03);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Subtle embrace/meet pose once they stop walking */
+    .stage-wrapper.met #slotHim img {
+      transform: translateY(-2px) rotate(1.5deg);
+      transition: transform 0.6s ease;
+    }
+
+    .stage-wrapper.met #slotHer img {
+      transform: translateY(-2px) rotate(-1.5deg);
+      transition: transform 0.6s ease;
+    }
+
+    /* Walking bobbing animation */
+    .stage-wrapper.bobbing #slotHim img {
+      animation: walkBob 0.55s ease-in-out infinite;
+    }
+
+    .stage-wrapper.bobbing #slotHer img {
+      animation: walkBob 0.55s ease-in-out 0.25s infinite;
+    }
+
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-7px) rotate(-1.5deg); }
+      50% { transform: translateY(0px) rotate(0deg); }
+      75% { transform: translateY(-5px) rotate(1.5deg); }
+    }
+
+    /* Graceful SVG fallback if him.png / her.png are not placed yet */
+    .char-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      height: 100%;
+      padding-bottom: 4px;
+      color: var(--pink-soft);
+      text-align: center;
+    }
+
+    .char-fallback svg {
+      width: 78px;
+      height: 150px;
+      filter: drop-shadow(0 8px 14px rgba(25, 4, 10, 0.45));
+    }
+
+    .char-fallback span {
+      margin-top: 4px;
+      font-size: 0.65rem;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+      background: rgba(74, 16, 30, 0.65);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 194, 194, 0.35);
+    }
+
+    /* =====================================================================
+       CSS 3D GIFT BOX
+       ===================================================================== */
+    .gift-stage {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      width: 86px;
+      height: 86px;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease;
+    }
+
+    .gift-stage.appear {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Radiant warm golden light beam inside box */
+    .gift-light-burst {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.2);
+      width: 190px;
+      height: 210px;
+      border-radius: 50% 50% 10% 10%;
+      background: radial-gradient(
+        ellipse at bottom center,
+        rgba(255, 248, 210, 0.95) 0%,
+        rgba(244, 194, 194, 0.65) 35%,
+        rgba(230, 194, 122, 0.25) 60%,
+        transparent 80%
+      );
+      filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .gift-stage.open .gift-light-burst {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.25);
+    }
+
+    /* Box Base */
+    .gift-box {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 58px;
+      background: linear-gradient(135deg, #8A263D 0%, var(--burgundy) 55%, var(--burgundy-dark) 100%);
+      border-radius: 6px 6px 10px 10px;
+      box-shadow:
+        0 12px 24px rgba(15, 2, 6, 0.55),
+        inset 0 2px 6px rgba(255, 215, 215, 0.18),
+        inset -6px -4px 12px rgba(42, 6, 15, 0.5);
+      z-index: 2;
+    }
+
+    /* Vertical Pink/Gold Ribbon on Base */
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      background: linear-gradient(90deg, var(--pink-rose), var(--pink-soft), var(--gold-light), var(--pink-soft));
+      box-shadow: 0 0 8px rgba(244, 194, 194, 0.45);
+    }
+
+    /* Box Lid */
+    .gift-lid {
+      position: absolute;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%) rotate(0deg);
+      transform-origin: left bottom;
+      width: 88px;
+      height: 22px;
+      background: linear-gradient(135deg, #9C2E47 0%, var(--burgundy) 60%, var(--burgundy-dark) 100%);
+      border-radius: 6px;
+      box-shadow:
+        0 5px 12px rgba(20, 4, 9, 0.45),
+        inset 0 2px 4px rgba(255, 225, 225, 0.25);
+      z-index: 3;
+      transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      background: linear-gradient(90deg, var(--pink-rose), var(--pink-soft), var(--gold-light), var(--pink-soft));
+    }
+
+    /* Ribbon Bow on Lid */
+    .gift-bow {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 18px;
+    }
+
+    .gift-bow::before,
+    .gift-bow::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 20px;
+      height: 16px;
+      border: 4px solid var(--pink-soft);
+      border-radius: 50% 50% 0 50%;
+      box-shadow: 0 0 8px rgba(244, 194, 194, 0.5);
+    }
+
+    .gift-bow::before {
+      left: 0;
+      transform: rotate(-18deg);
+    }
+
+    .gift-bow::after {
+      right: 0;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(18deg);
+    }
+
+    /* Lid Open State */
+    .gift-stage.open .gift-lid {
+      transform: translateX(-62%) translateY(-18px) rotate(-112deg);
+    }
+
+    /* Container for rising hearts & sparkles inside the stage */
+    #giftParticles {
+      position: absolute;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 220px;
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .rising-particle {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: riseUp 2.2s ease-out forwards;
+    }
+
+    @keyframes riseUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.4) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1.15) rotate(var(--rot));
+      }
+    }
+
+    /* =====================================================================
+       POETIC BIRTHDAY LETTER CARD
+       ===================================================================== */
+    .letter-card {
+      width: 100%;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(107, 29, 47, 0.015) 0px,
+          rgba(107, 29, 47, 0.015) 1px,
+          transparent 1px,
+          transparent 26px
+        ),
+        linear-gradient(165deg, #FFFBF7 0%, var(--cream) 65%, var(--cream-dark) 100%);
+      color: var(--text-dark);
+      border-radius: 24px;
+      padding: 2rem 1.45rem 1.85rem;
+      box-shadow:
+        0 20px 50px rgba(18, 3, 7, 0.38),
+        inset 0 0 0 1px rgba(107, 29, 47, 0.12),
+        inset 0 0 0 6px rgba(253, 246, 240, 0.85),
+        inset 0 0 0 7px rgba(232, 153, 168, 0.45);
+      position: relative;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-seal {
+      width: 44px;
+      height: 44px;
+      margin: -3.2rem auto 0.9rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--burgundy-light), var(--burgundy-dark));
+      color: var(--pink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 16px rgba(74, 16, 30, 0.35), 0 0 0 3px var(--cream);
+    }
+
+    .letter-salutation {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .poem-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+      text-align: center;
+    }
+
+    .poem-line {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--text-dark);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+
+    .poem-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .poem-line.stanza-gap {
+      margin-top: 0.55rem;
+    }
+
+    .letter-signoff {
+      margin-top: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .letter-signoff.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-signoff span {
+      display: block;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .letter-signoff strong {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.85rem;
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+
+    /* Replay Button */
+    .replay-wrap {
+      margin-top: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .replay-wrap.show {
+      opacity: 1;
+    }
+
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.6rem;
+      border: 1.5px solid var(--pink-soft);
+      border-radius: 999px;
+      background: rgba(107, 29, 47, 0.45);
+      color: var(--cream);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 8px 20px rgba(20, 4, 9, 0.25);
+      transition: transform 0.2s ease, background 0.25s ease;
+    }
+
+    .replay-btn:hover {
+      background: rgba(140, 43, 66, 0.72);
+    }
+
+    .replay-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (min-width: 520px) {
+      .stage-wrapper {
+        height: 325px;
+      }
+      .character-slot {
+        height: 250px;
+      }
+      .letter-card {
+        padding: 2.3rem 2.1rem 2rem;
+      }
+      .poem-line {
+        font-size: 1.04rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Music - plays automatically on page load -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="Houda Ft Amr Gaber GHazala Official Music Video غزاله حوده عمرو جابر.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Ambient Falling Hearts & Confetti Canvas -->
+  <canvas id="ambientCanvas"></canvas>
+
+  <!-- ===================================================================
+       LOCK SCREEN
+       =================================================================== -->
+  <section id="lockScreen" aria-label="Birthday lock screen">
+    <div class="lock-card" id="lockCard">
+      <div class="lock-heart-badge" aria-hidden="true">❤</div>
+      <div class="lock-subtitle">A little secret for you</div>
+      <h1 class="lock-title">Enter Your Birthday</h1>
+      <p class="lock-desc">
+        Only the sweetest soul in my world knows the key to unlock this surprise.
+      </p>
+
+      <form id="unlockForm" autocomplete="off">
+        <div class="input-group">
+          <input
+            type="tel"
+            id="birthdayInput"
+            class="date-input"
+            placeholder="DD/MM/YYYY"
+            maxlength="10"
+            inputmode="numeric"
+            aria-label="Her birthday date"
+          />
+        </div>
+        <div class="hint-text">Hint: Your special day (e.g., 02/01/1999)</div>
+        <button type="submit" class="unlock-btn">Unlock My Surprise ✨</button>
+      </form>
+
+      <div class="error-msg" id="errorMsg" role="alert"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       MAIN CELEBRATION EXPERIENCE
+       =================================================================== -->
+  <main id="mainContent">
+    <header class="celebration-header" id="celebrationHeader">
+      <div class="celebration-kicker">Today the world celebrates you</div>
+      <h1 class="celebration-title">Happy Birthday, my love!</h1>
+    </header>
+
+    <!-- Character Meet-Up & Gift Box Stage -->
+    <section class="stage-wrapper" id="stageWrapper" aria-label="Animated couple meeting stage">
+      <div class="stage-spotlight"></div>
+      <div class="stage-floor"></div>
+
+      <!-- Him (3D cartoon character with glasses & plaid shirt) -->
+      <div class="character-slot" id="slotHim">
+        <img
+          src="Gemini_Generated_Image_23f96dd1bb011ba3.png"
+          id="charHim"
+          alt="Him - 3D character with glasses and plaid shirt"
+          onerror="this.style.display='none'; document.getElementById('fallbackHim').style.display='flex';"
+        />
+        <div class="char-fallback" id="fallbackHim">
+          <svg viewBox="0 0 80 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="40" cy="30" r="18" fill="#F4C2C2" />
+            <!-- Glasses -->
+            <rect x="27" y="26" width="10" height="7" rx="2" stroke="#4A101E" stroke-width="2" />
+            <rect x="43" y="26" width="10" height="7" rx="2" stroke="#4A101E" stroke-width="2" />
+            <line x1="37" y1="29" x2="43" y2="29" stroke="#4A101E" stroke-width="2" />
+            <path d="M22 62 C22 52 58 52 58 62 L62 118 L18 118 Z" fill="#FDF6F0" />
+            <rect x="26" y="118" width="10" height="28" rx="4" fill="#4A101E" />
+            <rect x="44" y="118" width="10" height="28" rx="4" fill="#4A101E" />
+          </svg>
+          <span>Add him.png</span>
+        </div>
+      </div>
+
+      <!-- Her (3D cartoon character with floral hijab & burgundy hood) -->
+      <div class="character-slot" id="slotHer">
+        <img
+          src="Gemini_Generated_Image_23f96dd1bb011ba3 (1).png"
+          id="charHer"
+          alt="Her - 3D character with floral hijab and burgundy hood"
+          onerror="this.style.display='none'; document.getElementById('fallbackHer').style.display='flex';"
+        />
+        <div class="char-fallback" id="fallbackHer">
+          <svg viewBox="0 0 80 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Hijab silhouette -->
+            <path d="M20 34 C20 14 60 14 60 34 C60 50 56 62 40 62 C24 62 20 50 20 34 Z" fill="#8C2B42" />
+            <circle cx="40" cy="31" r="13" fill="#F4C2C2" />
+            <path d="M18 68 C22 56 58 56 62 68 L68 138 L12 138 Z" fill="#4A101E" />
+            <path d="M24 58 Q40 72 56 58" stroke="#E899A8" stroke-width="5" stroke-linecap="round" />
+          </svg>
+          <span>Add her.png</span>
+        </div>
+      </div>
+
+      <!-- 3D CSS Gift Box -->
+      <div class="gift-stage" id="giftStage">
+        <div class="gift-light-burst"></div>
+        <div class="gift-lid">
+          <div class="gift-bow"></div>
+        </div>
+        <div class="gift-box"></div>
+      </div>
+
+      <!-- Rising Hearts & Sparkles from the Gift -->
+      <div id="giftParticles"></div>
+    </section>
+
+    <!-- Poetic Birthday Letter -->
+    <article class="letter-card" id="letterCard" aria-label="Birthday love letter">
+      <div class="letter-seal" aria-hidden="true">♥</div>
+      <h2 class="letter-salutation">My Dearest Love,</h2>
+      <div class="poem-lines" id="poemLines">
+        <p class="poem-line">In every quiet morning light, and every busy day,</p>
+        <p class="poem-line">You are the gentle heartbeat that keeps my fears at bay.</p>
+
+        <p class="poem-line stanza-gap">I love the warmth inside your smile, the kindness in your eyes,</p>
+        <p class="poem-line">The way you turn my ordinary days into painted skies.</p>
+
+        <p class="poem-line stanza-gap">And though I worry for you—when you’re tired or far from sight,</p>
+        <p class="poem-line">I whisper prayers to keep you safe, warm, and wrapped in light.</p>
+
+        <p class="poem-line stanza-gap">I wish you laughter without end, soft mornings filled with peace,</p>
+        <p class="poem-line">And every dream your heart has held to blossom and increase.</p>
+
+        <p class="poem-line stanza-gap">May this new year bring gentle grace to every step you take,</p>
+        <p class="poem-line">And know my love stands right beside you, for your own sweet sake.</p>
+      </div>
+
+      <div class="letter-signoff" id="letterSignoff">
+        <span>Forever &amp; always yours</span>
+        <strong>Happy Birthday, My Love ♥</strong>
+      </div>
+    </article>
+
+    <!-- Replay Surprise Button -->
+    <div class="replay-wrap" id="replayWrap">
+      <button type="button" class="replay-btn" id="replayBtn">
+        <span>↺</span> Replay Surprise
+      </button>
+    </div>
+  </main>
+
+  <script>
+    /* =====================================================================
+       1. AMBIENT FALLING HEARTS & SOFT CONFETTI ENGINE
+       ===================================================================== */
+    const canvas = document.getElementById('ambientCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let particles = [];
+    let celebrationBoost = false;
+
+    const palette = [
+      'rgba(244, 194, 194, 0.85)', // soft pink
+      'rgba(232, 153, 168, 0.85)', // rose pink
+      'rgba(253, 246, 240, 0.8)',  // cream
+      'rgba(230, 194, 122, 0.8)',  // soft gold
+      'rgba(140, 43, 66, 0.7)'     // light burgundy
+    ];
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createParticle(isBurst = false) {
+      const isHeart = Math.random() < 0.58;
+      return {
+        x: Math.random() * width,
+        y: isBurst ? height * (0.2 + Math.random() * 0.4) : -20 - Math.random() * height * 0.25,
+        size: isHeart ? 7 + Math.random() * 9 : 4 + Math.random() * 6,
+        speedY: isBurst ? 2.2 + Math.random() * 3.2 : 0.7 + Math.random() * 1.4,
+        speedX: (Math.random() - 0.5) * (isBurst ? 3.5 : 1.0),
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.05,
+        sway: Math.random() * Math.PI * 2,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        type: isHeart ? 'heart' : 'confetti',
+        opacity: 0.55 + Math.random() * 0.4
+      };
+    }
+
+    // Initialize ambient falling hearts immediately on load
+    const initialCount = Math.min(48, Math.max(28, Math.floor(width / 14)));
+    for (let i = 0; i < initialCount; i++) {
+      const p = createParticle();
+      p.y = Math.random() * height;
+      particles.push(p);
+    }
+
+    function drawHeart(x, y, size, color, rotation) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(0, topCurveHeight);
+      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+      ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.15, 0, size);
+      ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.15, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateAmbient() {
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.sway += 0.02;
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.sway) * 0.45;
+        p.rotation += p.rotSpeed;
+
+        ctx.globalAlpha = p.opacity;
+        if (p.type === 'heart') {
+          drawHeart(p.x, p.y, p.size, p.color, p.rotation);
+        } else {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+          ctx.restore();
+        }
+
+        if (p.y > height + 30) {
+          if (celebrationBoost && particles.length > initialCount) {
+            particles.splice(i, 1);
+          } else {
+            particles[i] = createParticle(false);
+          }
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateAmbient);
+    }
+
+    animateAmbient();
+
+    function triggerConfettiBurst(amount = 55) {
+      celebrationBoost = true;
+      for (let i = 0; i < amount; i++) {
+        particles.push(createParticle(true));
+      }
+      setTimeout(() => {
+        celebrationBoost = false;
+      }, 4500);
+    }
+
+    /* =====================================================================
+       2. LOCK SCREEN & AUTO-FORMATTING DATE INPUT
+       ===================================================================== */
+    const lockScreen = document.getElementById('lockScreen');
+    const lockCard = document.getElementById('lockCard');
+    const unlockForm = document.getElementById('unlockForm');
+    const birthdayInput = document.getElementById('birthdayInput');
+    const errorMsg = document.getElementById('errorMsg');
+
+    // Auto-format digits as DD/MM/YYYY
+    birthdayInput.addEventListener('input', (e) => {
+      let digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+      if (digits.length > 4) {
+        e.target.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        e.target.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      } else {
+        e.target.value = digits;
+      }
+      errorMsg.classList.remove('show');
+    });
+
+    const sweetErrors = [
+      'Close, my love! Try the day the world became brighter ✨',
+      'Not quite that date, sweetheart — think of your birthday ♥',
+      'Oops! Try 02/01/1999 so I can give you your gift 🎁'
+    ];
+    let errorIdx = 0;
+
+    unlockForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawDigits = birthdayInput.value.replace(/\D/g, '');
+      if (rawDigits === '02011999') {
+        lockScreen.classList.add('hidden');
+        setTimeout(() => {
+          startCelebrationSequence();
+        }, 450);
+      } else {
+        errorMsg.textContent = sweetErrors[errorIdx % sweetErrors.length];
+        errorIdx++;
+        errorMsg.classList.add('show');
+        lockCard.classList.remove('shake');
+        void lockCard.offsetWidth; // trigger reflow
+        lockCard.classList.add('shake');
+      }
+    });
+
+    /* =====================================================================
+       3. AUTOMATIC CELEBRATION SEQUENCE
+       ===================================================================== */
+    const mainContent = document.getElementById('mainContent');
+    const celebrationHeader = document.getElementById('celebrationHeader');
+    const stageWrapper = document.getElementById('stageWrapper');
+    const giftStage = document.getElementById('giftStage');
+    const giftParticles = document.getElementById('giftParticles');
+    const letterCard = document.getElementById('letterCard');
+    const poemLines = document.querySelectorAll('.poem-line');
+    const letterSignoff = document.getElementById('letterSignoff');
+    const replayWrap = document.getElementById('replayWrap');
+    const replayBtn = document.getElementById('replayBtn');
+
+    let timers = [];
+
+    function clearAllTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+    }
+
+    function spawnGiftBurst() {
+      const icons = ['❤️', '💖', '✨', '💕', '🌟', '🩷'];
+      for (let i = 0; i < 24; i++) {
+        const el = document.createElement('span');
+        el.className = 'rising-particle';
+        el.textContent = icons[i % icons.length];
+        el.style.setProperty('--dx', `${(Math.random() - 0.5) * 180}px`);
+        el.style.setProperty('--dy', `${-95 - Math.random() * 140}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 60}deg`);
+        el.style.animationDelay = `${i * 0.09}s`;
+        giftParticles.appendChild(el);
+      }
+    }
+
+    function startCelebrationSequence() {
+      clearAllTimers();
+
+      // Step 1: Show main content, boost confetti, reveal glowing title
+      mainContent.classList.add('visible');
+      celebrationHeader.classList.add('active');
+      triggerConfettiBurst(60);
+
+      // Step 2: Characters walk toward each other
+      timers.push(setTimeout(() => {
+        stageWrapper.classList.add('walking', 'bobbing');
+      }, 650));
+      // Step 3: Stop bobbing when they meet in the center & enter meet pose
+      timers.push(setTimeout(() => {
+        stageWrapper.classList.remove('bobbing');
+        stageWrapper.classList.add('met');
+      }, 3450));
+
+      // Step 4: Gift box appears between them
+      timers.push(setTimeout(() => {
+        giftStage.classList.add('appear');
+      }, 3700));
+
+      // Step 5: Gift box opens by itself with golden light & rising hearts
+      timers.push(setTimeout(() => {
+        giftStage.classList.add('open');
+        spawnGiftBurst();
+        triggerConfettiBurst(40);
+      }, 4650));
+
+      // Step 6: Slide up the cream letter card & reveal poem line by line
+      timers.push(setTimeout(() => {
+        letterCard.classList.add('visible');
+      }, 5450));
+
+      poemLines.forEach((line, index) => {
+        timers.push(setTimeout(() => {
+          line.classList.add('show');
+        }, 6200 + index * 650));
+      });
+
+      const signoffDelay = 6200 + poemLines.length * 650 + 350;
+      timers.push(setTimeout(() => {
+        letterSignoff.classList.add('show');
+      }, signoffDelay));
+
+      timers.push(setTimeout(() => {
+        replayWrap.classList.add('show');
+      }, signoffDelay + 600));
+    }
+
+    function resetAndReplay() {
+      clearAllTimers();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      celebrationHeader.classList.remove('active');
+      stageWrapper.classList.remove('walking', 'bobbing', 'met');
+      giftStage.classList.remove('appear', 'open');
+      giftParticles.innerHTML = '';
+      letterCard.classList.remove('visible');
+      poemLines.forEach((line) => line.classList.remove('show'));
+      letterSignoff.classList.remove('show');
+      replayWrap.classList.remove('show');
+
+      setTimeout(() => {
+        startCelebrationSequence();
+      }, 450);
+    }
+
+    replayBtn.addEventListener('click', resetAndReplay);
+
+    /* =====================================================================
+       4. BACKGROUND MUSIC — auto-play on load, restart on replay
+       ===================================================================== */
+    const bgMusic = document.getElementById('bgMusic');
+
+    // Try to play immediately; browsers often block autoplay until a user gesture
+    function tryPlayMusic() {
+      if (bgMusic.paused) {
+        bgMusic.volume = 0.65;
+        bgMusic.play().catch(() => {});
+      }
+    }
+
+    // Attempt autoplay right away
+    tryPlayMusic();
+
+    // Fallback: play on first user interaction anywhere on the page
+    document.addEventListener('click', tryPlayMusic, { once: true });
+    document.addEventListener('touchstart', tryPlayMusic, { once: true });
+    document.addEventListener('keydown', tryPlayMusic, { once: true });
+
+    // Also start music when the lock screen is dismissed
+    const originalStartCelebration = startCelebrationSequence;
+    function startCelebrationSequenceWithMusic() {
+      tryPlayMusic();
+      originalStartCelebration();
+    }
+
+    unlockForm.addEventListener('submit', () => {
+      setTimeout(tryPlayMusic, 500);
+    });
+
+  </script>
+</body>
+</html>
